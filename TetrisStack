@@ -1,0 +1,119 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+// Definição da struct Peça
+typedef struct {
+    char nome;
+    int id;
+} Peca;
+
+// Definição da fila circular
+#define TAMANHO_FILA 5
+Peca fila[TAMANHO_FILA];
+int frente = 0;
+int tras = 0;
+int contador = 0;
+int proximoId = 0;
+
+// Protótipos das funções
+Peca gerarPeca();
+void enqueue(Peca peca);
+Peca dequeue();
+void exibirFila();
+int filaCheia();
+int filaVazia();
+
+int main() {
+    srand(time(NULL));
+    
+    // Inicializar a fila com 5 peças
+    for (int i = 0; i < TAMANHO_FILA; i++) {
+        enqueue(gerarPeca());
+    }
+    
+    int opcao;
+    
+    do {
+        // Exibir estado atual da fila
+        printf("\nFila de peças\n");
+        exibirFila();
+        
+        // Menu de opções
+        printf("\nOpções de ação:\n");
+        printf("1 - Jogar peça (dequeue)\n");
+        printf("2 - Inserir nova peça (enqueue)\n");
+        printf("0 - Sair\n");
+        printf("Escolha uma opção: ");
+        scanf("%d", &opcao);
+        
+        switch(opcao) {
+            case 1:
+                dequeue();
+                break;
+                
+            case 2:
+                if (!filaCheia()) {
+                    enqueue(gerarPeca());
+                }
+                break;
+        }
+        
+    } while(opcao != 0);
+    
+    return 0;
+}
+
+// Gerar peça automaticamente
+Peca gerarPeca() {
+    Peca novaPeca;
+    char tipos[] = {'I', 'O', 'T', 'L'};
+    
+    novaPeca.nome = tipos[rand() % 4];
+    novaPeca.id = proximoId;
+    proximoId++;
+    
+    return novaPeca;
+}
+
+// Inserir peça no final da fila
+void enqueue(Peca peca) {
+    if (!filaCheia()) {
+        fila[tras] = peca;
+        tras = (tras + 1) % TAMANHO_FILA;
+        contador++;
+    }
+}
+
+// Remover peça da frente da fila
+Peca dequeue() {
+    Peca pecaRemovida;
+    
+    if (!filaVazia()) {
+        pecaRemovida = fila[frente];
+        frente = (frente + 1) % TAMANHO_FILA;
+        contador--;
+    }
+    
+    return pecaRemovida;
+}
+
+// Exibir estado atual da fila
+void exibirFila() {
+    int indice = frente;
+    for (int i = 0; i < contador; i++) {
+        printf("[%c %d] ", fila[indice].nome, fila[indice].id);
+        indice = (indice + 1) % TAMANHO_FILA;
+    }
+    printf("\n");
+}
+
+// Verificar se fila está cheia
+int filaCheia() {
+    return contador == TAMANHO_FILA;
+}
+
+// Verificar se fila está vazia
+int filaVazia() {
+    return contador == 0;
+}
